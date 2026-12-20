@@ -1,0 +1,432 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    " gameSelection.chooseGame" : {
+      "comment" : "pick a game",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Game"
+          }
+        }
+      }
+    },
+    ": %@" : {
+
+    },
+    "%@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$lld"
+          }
+        }
+      }
+    },
+    "%@: Final Dice:" : {
+
+    },
+    "%@: Final Dice: " : {
+
+    },
+    "%lld" : {
+
+    },
+    "%lld hexes — resolved as ranged fire." : {
+
+    },
+    "•" : {
+
+    },
+    "• %@" : {
+
+    },
+    "+%lld" : {
+
+    },
+    "A unit with an attached leader may ignore one flag." : {
+
+    },
+    "Actual" : {
+
+    },
+    "Adjacent — resolved as melee." : {
+
+    },
+    "After Close Combat" : {
+
+    },
+    "Allied Countries" : {
+
+    },
+    "Allowed" : {
+
+    },
+    "An attached leader means Helmet Symbols count as hits in Close Combat for a friendly non-elephant unit." : {
+
+    },
+    "Ancients" : {
+
+    },
+    "Ancients is still being worked on. Pardon our dust." : {
+
+    },
+    "Applied Rules" : {
+
+    },
+    "Attached leader" : {
+
+    },
+    "Attack not allowed" : {
+
+    },
+    "Attacker" : {
+
+    },
+    "Attacker Blocks" : {
+
+    },
+    "Attacker Terrain" : {
+
+    },
+    "Attacker Unit ID" : {
+
+    },
+    "Base Dice" : {
+
+    },
+    "Base Dice: %@" : {
+
+    },
+    "Base Dice: %lld" : {
+
+    },
+    "Base Dice: %lld block%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Base Dice: %1$lld block%2$@"
+          }
+        }
+      }
+    },
+    "Battle" : {
+
+    },
+    "Battle Back" : {
+
+    },
+    "Battle Back does not create Momentum Advance or bonus Close Combat follow-up." : {
+
+    },
+    "Battle Back happens only if the defender survived and did not retreat out of its hex. If the defender was eliminated or forced to retreat, check MOMENTUM ADVANCE (take ground) instead." : {
+
+    },
+    "Battle back not allowed" : {
+
+    },
+    "Battle details" : {
+
+    },
+    "Battle name" : {
+
+    },
+    "Battle Setup" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Cavalry is melee-only — locked to adjacent (1 hex)." : {
+
+    },
+    "Change Game" : {
+
+    },
+    "Change game?" : {
+
+    },
+    "Choose Game" : {
+
+    },
+    "Combat Debug" : {
+
+    },
+    "Combat Mode" : {
+
+    },
+    "Combined Arms bonus" : {
+
+    },
+    "Combined Attack" : {
+
+    },
+    "Coming Soon" : {
+
+    },
+    "Country" : {
+
+    },
+    "Defender" : {
+
+    },
+    "Defender Blocks" : {
+
+    },
+    "Defender blocks remaining" : {
+
+    },
+    "Defender remained in their hex, so it may Battle Back." : {
+
+    },
+    "Defender Retreated — NO Battle Back." : {
+
+    },
+    "Defender Terrain" : {
+
+    },
+    "Defender Unit ID" : {
+
+    },
+    "DiceCalc" : {
+
+    },
+    "Did the Defender Retreat?" : {
+
+    },
+    "Display name" : {
+
+    },
+    "Distance to target" : {
+
+    },
+    "Done" : {
+
+    },
+    "Elephants do not receive Close Combat benefits from leaders." : {
+
+    },
+    "Elephants do not receive support, but they do provide support." : {
+
+    },
+    "Expected" : {
+
+    },
+    "Final Dice" : {
+
+    },
+    "Final Dice:" : {
+
+    },
+    "Final Dice: " : {
+
+    },
+    "For an attacking foot unit, an attached leader may allow a bonus Close Combat after Momentum Advance (Take Ground)." : {
+
+    },
+    "gameSelection.footer" : {
+      "comment" : "Footer under the game picker section on the first screen. ",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$(appName)@ uses the selected game to choose the right units, terrain, rules, and explanations."
+          }
+        }
+      }
+    },
+    "gameSelection.helpSupport" : {
+      "comment" : "Section header above the optional support-tip entry on the first screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help Support"
+          }
+        }
+      }
+    },
+    "Helmet" : {
+
+    },
+    "Help Support" : {
+
+    },
+    "Hexes moved" : {
+
+    },
+    "Ignore Swords: %@" : {
+
+    },
+    "Important limits" : {
+
+    },
+    "Input" : {
+
+    },
+    "Is defender supported?" : {
+
+    },
+    "Is this a Combined Attack with another ordered unit?" : {
+
+    },
+    "Leader Info" : {
+
+    },
+    "Leaders do not affect Ranged Combat hit symbols." : {
+
+    },
+    "Loading prices..." : {
+
+    },
+    "Mismatches" : {
+
+    },
+    "Modifier Total" : {
+
+    },
+    "Modifiers" : {
+
+    },
+    "More" : {
+
+    },
+    "Moved Hexes" : {
+
+    },
+    "No" : {
+
+    },
+    "No Battle Back: the defender was eliminated or retreated out of its hex." : {
+
+    },
+    "No options" : {
+
+    },
+    "Notes" : {
+
+    },
+    "Opposing Side" : {
+
+    },
+    "Opposition" : {
+
+    },
+    "Optional support tips. They do not change gameplay or rules." : {
+
+    },
+    "Optional tips help support future updates." : {
+
+    },
+    "Optional tips to help support future updates." : {
+
+    },
+    "Prices are temporarily unavailable." : {
+
+    },
+    "Range" : {
+
+    },
+    "Range %lld is resolved as ranged fire." : {
+
+    },
+    "Range 1 is Close Combat. Range 2 or more is ranged combat if the unit can fire that far." : {
+
+    },
+    "Range 1 is melee." : {
+
+    },
+    "Range to target (hexes)" : {
+
+    },
+    "Reasons" : {
+
+    },
+    "Reset" : {
+
+    },
+    "Resolve Battle Back" : {
+
+    },
+    "Result" : {
+
+    },
+    "Samples Failed" : {
+
+    },
+    "Samples Passed" : {
+
+    },
+    "Samples Run" : {
+
+    },
+    "Save Battle Setup" : {
+
+    },
+    "Setup Summary" : {
+
+    },
+    "Smoke Test Summary" : {
+
+    },
+    "Status" : {
+
+    },
+    "Support DiceCalc" : {
+
+    },
+    "Supporting country" : {
+
+    },
+    "Supporting infantry is in square" : {
+
+    },
+    "Supporting Spanish infantry moved into melee this turn" : {
+
+    },
+    "Swords: %@" : {
+
+    },
+    "Target Distance" : {
+
+    },
+    "This will leave the current combat entry screen and return to game selection." : {
+
+    },
+    "This will leave the current combat entry screen and return to main game selection page." : {
+
+    },
+    "Tips are optional and do not affect gameplay." : {
+
+    },
+    "total modifiers" : {
+
+    },
+    "Total Modifiers" : {
+
+    },
+    "Was defender eliminated or forced to retreat?" : {
+
+    },
+    "Yes" : {
+
+    }
+  },
+  "version" : "1.2"
+}

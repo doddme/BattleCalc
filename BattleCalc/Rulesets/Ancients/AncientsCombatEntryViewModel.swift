@@ -116,6 +116,21 @@ final class AncientsCombatEntryViewModel: ObservableObject {
             ? "MAY EVADE"
             : "MAY NOT EVADE"
     }
+    
+    
+    // Resolve the selected picker item into the real Ancients unit definition
+    // so the view can read structured rules data without reparsing text.
+    var resolvedAttackerUnit: AncientsUnitDefinition? {
+        guard let attackerUnit else { return nil }
+        return AncientsUnitLibrary.unit(for: attackerUnit.id)
+    }
+
+    // Same lookup for the current defender selection.
+    var resolvedDefenderUnit: AncientsUnitDefinition? {
+        guard let defenderUnit else { return nil }
+        return AncientsUnitLibrary.unit(for: defenderUnit.id)
+    }
+
 
     /// Mirrors the current Ancients evaluator evade categories so the summary-row
     /// reminder matches the actual combat reminder logic instead of inventing a
@@ -186,7 +201,77 @@ final class AncientsCombatEntryViewModel: ObservableObject {
 
         return parts.joined(separator: " ")
     }
+    
+    var extraRetreatGuidance: String {
+        guard isMelee,
+              let attacker = resolvedAttackerUnit,
+              let defender = resolvedDefenderUnit else { return "" }
 
+        let attackerIsCamelFamily =
+            attacker.id == "camel" || attacker.id == "cataphract-camel"
+        let attackerIsElephant = attacker.id == "elephant"
+
+        if defender.specialRules.contains("defend.retreatPlusOneHexElephantsCamels"),
+           attackerIsCamelFamily || attackerIsElephant {
+            guard let normalRetreat = Int(defender.retreatDistance) else {
+                return "Defender normally retreats its standard distance per flag; against Elephant, Camel, or Cataphract Camel they must retreat 1 additional hex **per flag**."
+            }
+
+            let adjustedRetreat = normalRetreat + 1
+            return "Defender normally retreats \(normalRetreat) hex\(normalRetreat == 1 ? "" : "es") per flag; against Elephant, Camel, or Cataphract Camel they must retreat \(adjustedRetreat) hex\(adjustedRetreat == 1 ? "" : "es") **per flag**."
+        }
+
+        if defender.specialRules.contains("defend.retreatPlusOneHexCamels"),
+           attackerIsCamelFamily {
+            guard let normalRetreat = Int(defender.retreatDistance) else {
+                return "Defender normally retreats its standard distance per flag; against Camel or Cataphract Camel they must retreat 1 additional hex **per flag**."
+            }
+
+            let adjustedRetreat = normalRetreat + 1
+            return "Defender normally retreats \(normalRetreat) hex\(normalRetreat == 1 ? "" : "es") per flag; against Camel or Cataphract Camel they must retreat \(adjustedRetreat) hex\(adjustedRetreat == 1 ? "" : "es") **per flag**."
+        }
+
+        return ""
+    }
+
+    var ignoreBlueSymbolAgainstCavalryCamelGuidance: String {
+        guard isMelee,
+              let attacker = resolvedAttackerUnit,
+              let defender = resolvedDefenderUnit else { return "" }
+
+        // This defender-side special rule is advisory only for now.
+        // Show it only when:
+        // 1) the defender's CSV specialRules includes the code, and
+        // 2) the current attacker is one of the attacker types the rule applies to.
+        let attackerIsCamelFamily =
+            attacker.id == "camel" || attacker.id == "cataphract-camel"
+        let attackerIsCavalry =
+            attacker.unitClass == "cavalry" && !attackerIsCamelFamily
+
+        guard defender.specialRules.contains("defend.ignoreOneBlueSymbolAgainstCavalryCamel") else {
+            return ""
+        }
+
+        guard attackerIsCavalry || attackerIsCamelFamily else {
+            return ""
+        }
+
+        return "Defender — \(defender.name): Against Cavalry, Camel, or Cataphract Camel, this unit may ignore **one blue triangle symbol**."
+    }
+
+    
+    var fullStrengthIgnoreFlagGuidance: String {
+        guard isMelee,
+              let defender = resolvedDefenderUnit else { return "" }
+
+        guard defender.specialRules.contains("defend.fullStrengthIgnoreOneFlag") else { return "" }
+        guard defenderBlocks == defender.maxBlocks else { return "" }
+
+        return "Defender — \(defender.name): At full strength, this unit may ignore **one flag**."
+    }
+
+    
+    
     func buildContext() -> CombatContext? {
         guard
             let attackerUnit, let attackerMovedHexes, let attackerTerrain,

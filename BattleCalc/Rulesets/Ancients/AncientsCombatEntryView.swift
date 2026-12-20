@@ -264,18 +264,50 @@ struct AncientsCombatEntryView: View {
                 Text("No Battle Back: the defender was eliminated or retreated out of its hex.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                AncientsMarkdownCaption(vm.momentumAdvanceGuidance)
+
+                if !vm.fullStrengthIgnoreFlagGuidance.isEmpty {
+                    MarkdownCaption(vm.fullStrengthIgnoreFlagGuidance)
+                }
+
+                // Defender-side symbol reminder for units that may ignore one
+                // blue triangle symbol against Cavalry/Camel attackers.
+                if !vm.ignoreBlueSymbolAgainstCavalryCamelGuidance.isEmpty {
+                    MarkdownCaption(vm.ignoreBlueSymbolAgainstCavalryCamelGuidance)
+                }
+
+                if !vm.extraRetreatGuidance.isEmpty {
+                    MarkdownCaption(vm.extraRetreatGuidance)
+                }
+
+                MarkdownCaption(vm.momentumAdvanceGuidance)
             }
 
             if let battleBackResult = vm.battleBackResult {
-                AncientsResultRows(result: battleBackResult)
+                // Battle Back reverses combat roles: the original defender now
+                // attacks the original attacker, so pass the resolved units in
+                // swapped order to keep the compact symbol summary accurate.
+                AncientsResultRows(
+                    result: battleBackResult,
+                    attackerUnit: vm.resolvedDefenderUnit,
+                    defenderUnit: vm.resolvedAttackerUnit,
+                    attackerLeaderSupport: vm.defenderLeaderSupport
+                )
+
+
             }
         }
     }
 
     private func resultSection(_ result: CombatResult, title: String) -> some View {
         Section(title) {
-            AncientsResultRows(result: result)
+            AncientsResultRows(
+                result: result,
+                attackerUnit: vm.resolvedAttackerUnit,
+                defenderUnit: vm.resolvedDefenderUnit,
+                attackerLeaderSupport: vm.attackerLeaderSupport
+            )
+
+
         }
     }
 
@@ -287,21 +319,6 @@ struct AncientsCombatEntryView: View {
     }
 }
 
-private struct AncientsMarkdownCaption: View {
-    let text: String
-
-    init(_ text: String) {
-        self.text = text
-    }
-
-    var body: some View {
-        let attributed = (try? AttributedString(markdown: text)) ?? AttributedString(text)
-        Text(attributed)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-}
 
 private struct AncientsLeaderSupportRow: View {
     let label: String
@@ -397,6 +414,18 @@ private struct AncientsResultBreakdown {
 
 private struct AncientsResultRows: View {
     let result: CombatResult
+
+    // Pass resolved Ancients unit definitions in explicitly so this display-only
+    // helper can show compact symbol reminders from structured rules data
+    // without reparsing evaluator text.
+    let attackerUnit: AncientsUnitDefinition?
+    let defenderUnit: AncientsUnitDefinition?
+
+    // For now, helmet status follows the general Ancients leader rule:
+    // adjacent or attached leader support means helmet symbols can hit.
+    // Unit-specific exceptions will move to structured special-rules data later.
+    let attackerLeaderSupport: CombatLeaderSupport
+
     @State private var showingLeaderInfo = false
     @State private var showingDiceTrace = false // Controls expansion of the Final dice trace without changing combat math.
 
@@ -418,114 +447,112 @@ private struct AncientsResultRows: View {
         )
     }
 
-    // MARK: - Compact symbol summary
-    // Elevate helmet/sword hit-status into the collapsed Final Dice box so
-    // players can see those roll-result reminders immediately on iPhone
-    // without opening the full explanation. This reuses evaluator output that
-    // is already present on CombatResult instead of reaching for extra state
-    // that this view does not own.
+    
+    // MARK: Helmet Status (special note)
+    // NOTE: THIS IS IMPORTANT Temporary helmet-status rule:
+    // for now, any acting attacker with adjacent or attached leader support
+    // gets Helmet: YES in the Final Dice summary.
+    //
+    // Do not hardcode unit names here for exceptions such as elephants.
+    // When structured special-rules data is added, check for something like
+    // noLeaderBenefit there and override this default in a data-driven way.
+
+    
+    
+    
     private var helmetStatus: String? {
         guard result.validation.isAllowed else { return nil }
 
-        let searchableText = (
-            result.appliedRules.map(\.outcome)
-            + result.appliedRules.map(\.title)
-            + result.notes
-        ).joined(separator: " ")
-
-        if searchableText.localizedCaseInsensitiveContains("Elephants do not receive Close Combat benefits from leaders") {
-            return "NO"
-        }
-
-        if searchableText.localizedCaseInsensitiveContains("helmet symbols score hits in Close Combat")
-            || searchableText.localizedCaseInsensitiveContains("helmets can hit in Close Combat") {
+        switch attackerLeaderSupport {
+        case .adjacent, .attached:
             return "YES"
-        }
-
-        if searchableText.localizedCaseInsensitiveContains("leaders do not affect Ranged Combat hit symbols") {
-            return "NO"
-        }
-
-        return nil
-    }
-
-    // Keep sword status compact too. We only surface it when the evaluated
-    // result already contains sword guidance, so the collapsed row stays small
-    // and does not guess at hidden rules.
-    private var swordsStatus: String? {
-        guard result.validation.isAllowed else { return nil }
-
-        let searchableText = (
-            result.appliedRules.map(\.outcome)
-            + result.appliedRules.map(\.title)
-            + result.notes
-        ).joined(separator: " ")
-
-        // Accept legacy "saber" wording too so older notes still feed the compact "Swords: YES/NO" summary.
-        let mentionsSwordTerm =
-            searchableText.localizedCaseInsensitiveContains("sword")
-            || searchableText.localizedCaseInsensitiveContains("saber")
-
-        guard mentionsSwordTerm else {
+        case .none:
             return nil
         }
-        
-        if searchableText.localizedCaseInsensitiveContains("do not")
-            || searchableText.localizedCaseInsensitiveContains("cannot")
-            || searchableText.localizedCaseInsensitiveContains("no sword")
-            || searchableText.localizedCaseInsensitiveContains("no swords")
-            || searchableText.localizedCaseInsensitiveContains("no saber")
-            || searchableText.localizedCaseInsensitiveContains("no sabers") {
-            return "NO"
+    }
+
+    // Swords in Ancients are a Close Combat attacker-side question:
+    // when this unit attacks, do its sword results count as hits?
+    // Read the resolved unit definition directly so the compact summary shows
+    // the real attacker status instead of depending on parsed explanation text.
+    private var swordsStatus: String? {
+        guard result.validation.isAllowed,
+              let attacker = attackerUnit
+        else { return nil }
+
+        return attacker.swordsHit ? "YES" : "NO"
+    }
+
+    // Ignore Swords is the defender-side counterpart to swordsHit.
+    // It applies only when this unit is defending in Close Combat and tells us
+    // whether incoming sword hits are ignored entirely, ignored once, or ignored
+    // once only at full strength.
+    private var ignoreSwordsStatus: String? {
+        guard result.validation.isAllowed,
+              let defender = defenderUnit,
+              let ignoreSwords = defender.ignoreSwords
+        else { return nil }
+
+        switch ignoreSwords {
+        case "all":
+            return "ALL"
+        case "first":
+            return "FIRST"
+        case "firstWhenFullStrength":
+            return "FIRST @ FULL"
+        default:
+            return nil
         }
-
-        if searchableText.localizedCaseInsensitiveContains("swords hit")
-            || searchableText.localizedCaseInsensitiveContains("sword symbols hit")
-            || searchableText.localizedCaseInsensitiveContains("swords can hit")
-            || searchableText.localizedCaseInsensitiveContains("sabers hit")
-            || searchableText.localizedCaseInsensitiveContains("saber symbols hit")
-            || searchableText.localizedCaseInsensitiveContains("sabers can hit") {
-            return "YES"
-        }
-
-
-        return nil
     }
 
 
-       // This is intentionally caption-sized so the Final Dice box can stay
-       // compact on iPhone. Only the word "Helmet" is purple so the helmet side
-       // of the dice stands out without turning the whole row into a color callout.
-       @ViewBuilder
-       private var compactSymbolStatusRow: some View {
-           if helmetStatus != nil || swordsStatus != nil {
-               HStack(spacing: 8) {
-                   if let helmetStatus {
-                       (
-                           Text("Helmet").foregroundStyle(.purple)
-                           + Text(": \(helmetStatus)").foregroundStyle(.secondary)
-                       )
-                       .font(.caption2.weight(.semibold))
-                       .lineLimit(1)
-                   }
+    // This is intentionally caption-sized so the Final Dice box can stay
+    // compact on iPhone. Only the word "Helmet" is purple so the helmet side
+    // of the dice stands out without turning the whole row into a color callout.
+    @ViewBuilder
+    private var compactSymbolStatusRow: some View {
+        if helmetStatus != nil || swordsStatus != nil || ignoreSwordsStatus != nil {
+            HStack(spacing: 8) {
+                if let helmetStatus {
+                    (
+                        Text("Helmet").foregroundStyle(.purple)
+                        + Text(": \(helmetStatus)").foregroundStyle(.secondary)
+                    )
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                }
 
-                   if helmetStatus != nil && swordsStatus != nil {
-                       Text("•")
-                           .font(.caption2)
-                           .foregroundStyle(.tertiary)
-                   }
+                if helmetStatus != nil && (swordsStatus != nil || ignoreSwordsStatus != nil) {
+                    Text("•")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
 
-                   if let swordsStatus {
-                       Text("Swords: \(swordsStatus)")
-                           .font(.caption2.weight(.semibold))
-                           .foregroundStyle(.secondary)
-                           .lineLimit(1)
-                   }
+                if let swordsStatus {
+                    Text("Swords: \(swordsStatus)")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
 
-                   Spacer(minLength: 0)
-               }
-           }
-       }
+                if swordsStatus != nil && ignoreSwordsStatus != nil {
+                    Text("•")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
+
+                if let ignoreSwordsStatus {
+                    Text("Ignore Swords: \(ignoreSwordsStatus)")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
 
        private func shortModifierLabel(for modifier: CombatModifier) -> String {
            if let detail = modifier.detail, !detail.isEmpty {
