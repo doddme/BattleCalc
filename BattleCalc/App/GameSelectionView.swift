@@ -43,8 +43,20 @@ struct GameSelectionView: View {
                 } header: {
                     Text("Choose Game")
                 } footer: {
-                    Text("DiceCalc uses the selected game to choose the right units, terrain, rules, and explanations.")
+                    // Localized footer with runtime app-name substitution.
+                    Text(
+                        String(
+                            format: String(
+                                localized: "gameSelection.footer",
+                                defaultValue: "%@ uses the selected game to choose the right units, terrain, rules, and explanations.",
+                                table: "Localizable",
+                                comment: "Footer under the game picker on the first screen."
+                            ),
+                            AppText.appName
+                        )
+                    )
                 }
+
 
                 // Separate support entry so it does not get mixed into the ruleset picker.
                 Section {

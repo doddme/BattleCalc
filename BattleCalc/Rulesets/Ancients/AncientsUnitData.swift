@@ -30,15 +30,30 @@ struct AncientsUnitDefinition: Codable, Hashable, Identifiable {
     let canMomentumAdvance: Bool
     let canBonusCloseCombat: Bool
     let swordsHit: Bool
+
+    // Defender-side sword cancellation in Close Combat only.
+    // Expected CSV values for now:
+    // - "none"
+    // - "first"
+    // - "firstWhenFullStrength"
+    // - "all"
+    let ignoreSwords: String?
+
     let canBattleAfterEnteringForest: Bool
+
     // Direction-specific post-roll reminders keep the combat worksheet concise:
     // show the attack-facing reminder only for the attacker and the defend-facing
     // reminder only for the defender.
     let postRollNoteWhenAttacking: String?
     let postRollNoteWhenDefending: String?
+
+    // Advisory-only special rule codes, stored in the CSV as a pipe-delimited
+    // list such as "defend.retreatPlusOneHexCamels". These do not change combat
+    // math directly; they let the worksheet surface localized reminder text.
+    let specialRules: [String]
+
     let closeCombatRuleSource: String?
     let special: String?
-
 }
 
 enum AncientsUnitCSVLoader {
@@ -49,9 +64,9 @@ enum AncientsUnitCSVLoader {
         "move", "range", "holdFireDice", "moveFireDice", "rangedMaxMove", "rangedRuleSource", "meleeDice",
         "closeCombatMaxMove", "battleBackDiceOverride",
         "canEvade", "retreatDistance", "canMomentumAdvance",
-        "canBonusCloseCombat", "swordsHit", "canBattleAfterEnteringForest",
+        "canBonusCloseCombat", "swordsHit", "ignoreSwords", "canBattleAfterEnteringForest",
         "postRollNoteWhenAttacking", "postRollNoteWhenDefending",
-        "closeCombatRuleSource", "special"
+        "closeCombatRuleSource", "specialRules", "special"
     ]
 
     static func loadUnitDefinitions() throws -> [AncientsUnitDefinition] {
@@ -78,15 +93,32 @@ enum AncientsUnitCSVLoader {
                 canMomentumAdvance: try AncientsCSV.bool(row["canMomentumAdvance"] ?? "", field: "canMomentumAdvance", rowID: id),
                 canBonusCloseCombat: try AncientsCSV.bool(row["canBonusCloseCombat"] ?? "", field: "canBonusCloseCombat", rowID: id),
                 swordsHit: try AncientsCSV.bool(row["swordsHit"] ?? "", field: "swordsHit", rowID: id),
+
+                // Keep "none" as nil in the model so later combat/output logic can
+                // treat nil as the default no-special-case path.
+                ignoreSwords: {
+                    let raw = (row["ignoreSwords"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                    return raw.isEmpty || raw == "none" ? nil : raw
+                }(),
+
                 canBattleAfterEnteringForest: try AncientsCSV.bool(row["canBattleAfterEnteringForest"] ?? "", field: "canBattleAfterEnteringForest", rowID: id),
                 postRollNoteWhenAttacking: (row["postRollNoteWhenAttacking"] ?? "").isEmpty ? nil : row["postRollNoteWhenAttacking"],
                 postRollNoteWhenDefending: (row["postRollNoteWhenDefending"] ?? "").isEmpty ? nil : row["postRollNoteWhenDefending"],
+
+                // Parse pipe-delimited advisory codes from the CSV into a simple
+                // array so the evaluator can decide which reminder text to show.
+                specialRules: (row["specialRules"] ?? "")
+                    .split(separator: "|")
+                    .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                    .filter { !$0.isEmpty },
+
                 closeCombatRuleSource: (row["closeCombatRuleSource"] ?? "").isEmpty ? nil : row["closeCombatRuleSource"],
                 special: (row["special"] ?? "").isEmpty ? nil : row["special"]
             )
         }
     }
 }
+
 
 enum AncientsUnitLibrary {
     static let all: [AncientsUnitDefinition] = {

@@ -118,6 +118,12 @@ struct AncientsCombatEvaluator {
             appliedRules: &appliedRules
         )
 
+        // Advisory-only reminder for defender units that retreat one extra hex per
+        // flag when attacked by Camel-family units. This surfaces worksheet guidance
+        // only; retreat resolution is still up to the player.
+        
+
+        
         addPostRollGuidance(
             attacker: attacker,
             defender: defender,
@@ -140,6 +146,20 @@ struct AncientsCombatEvaluator {
         )
     }
 
+    // Advisory-only reminder for defender units that retreat one extra hex per
+    // flag when attacked by Camel-family units. This surfaces worksheet guidance
+    // only; retreat resolution is still up to the player.
+    private func shouldShowCamelExtraRetreatReminder(
+        attacker: AncientsUnitDefinition,
+        defender: AncientsUnitDefinition
+    ) -> Bool {
+        let attackerIsCamelFamily = attacker.id == "camel" || attacker.id == "cataphract-camel"
+        guard attackerIsCamelFamily else { return false }
+
+        return defender.specialRules.contains("defend.retreatPlusOneHexCamels")
+    }
+
+    
     private func rangedMovementBlockReason(for attacker: AncientsUnitDefinition, movedHexes: Int) -> String? {
         guard let maxMove = attacker.rangedMaxMove else { return nil }
         let moved = max(0, movedHexes)
@@ -392,6 +412,22 @@ struct AncientsCombatEvaluator {
             if let defenderNote = defender.postRollNoteWhenDefending {
                 guidance.append("Defender — \(defender.name): \(defenderNote)")
             }
+
+            // Add low-risk specialRules reminders without replacing any existing
+            // note fields. These are advisory only and do not alter combat math.
+            //
+            // Current specialRules reminders handled here:
+            // - defend.retreatPlusOneHexCamels / defend.retreatPlusOneHexElephantsCamels
+            // - defend.fullStrengthIgnoreOneFlag
+            if shouldShowCamelExtraRetreatReminder(attacker: attacker, defender: defender) {
+                guidance.append(
+                    "Defender — \(defender.name): Retreat 1 additional hex per flag against Camel or Cataphract Camel attacks."
+                )
+            }
+
+            // Full-strength ignore-one-flag guidance is handled in the Ancients
+            // combat-entry view model, where the current defender block count is
+            // available. Do not duplicate that reminder here.
         }
 
         switch attackerLeaderSupport {
