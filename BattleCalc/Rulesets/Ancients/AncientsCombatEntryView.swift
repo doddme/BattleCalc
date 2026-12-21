@@ -288,6 +288,7 @@ struct AncientsCombatEntryView: View {
                 // swapped order to keep the compact symbol summary accurate.
                 AncientsResultRows(
                     result: battleBackResult,
+                    isCloseCombat: true,
                     attackerUnit: vm.resolvedDefenderUnit,
                     defenderUnit: vm.resolvedAttackerUnit,
                     attackerLeaderSupport: vm.defenderLeaderSupport
@@ -302,6 +303,7 @@ struct AncientsCombatEntryView: View {
         Section(title) {
             AncientsResultRows(
                 result: result,
+                isCloseCombat: vm.isMelee,
                 attackerUnit: vm.resolvedAttackerUnit,
                 defenderUnit: vm.resolvedDefenderUnit,
                 attackerLeaderSupport: vm.attackerLeaderSupport
@@ -414,7 +416,8 @@ private struct AncientsResultBreakdown {
 
 private struct AncientsResultRows: View {
     let result: CombatResult
-
+    let isCloseCombat: Bool
+    
     // Pass resolved Ancients unit definitions in explicitly so this display-only
     // helper can show compact symbol reminders from structured rules data
     // without reparsing evaluator text.
@@ -428,7 +431,7 @@ private struct AncientsResultRows: View {
 
     @State private var showingLeaderInfo = false
     @State private var showingDiceTrace = false // Controls expansion of the Final dice trace without changing combat math.
-
+  
     private var breakdown: AncientsResultBreakdown? {
         guard result.validation.isAllowed,
               let base = result.baseDice,
@@ -452,17 +455,18 @@ private struct AncientsResultRows: View {
     // NOTE: THIS IS IMPORTANT Temporary helmet-status rule:
     // for now, any acting attacker with adjacent or attached leader support
     // gets Helmet: YES in the Final Dice summary.
+    
+    //  U P D A T E  - BUT NOT RANGED ATTACKS THOUGH.  ONLY RANGE AGAINST A LEADER.
     //
     // Do not hardcode unit names here for exceptions such as elephants.
     // When structured special-rules data is added, check for something like
     // noLeaderBenefit there and override this default in a data-driven way.
 
     
-    
-    
     private var helmetStatus: String? {
         guard result.validation.isAllowed else { return nil }
-
+        guard isCloseCombat else { return "NO" }
+       
         switch attackerLeaderSupport {
         case .adjacent, .attached:
             return "YES"
